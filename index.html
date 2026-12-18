@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Aucune connexion sortante n'est autorisée : les données saisies restent dans l'onglet. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23155e63'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E">
+<title>Bon d'intervention</title>
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#eef2f2; --card:#fff; --sub:#f5f8f8; --ink:#16282b; --mute:#566a6e;
+  --line:#cfdadb; --field:#8a9da0; --acc:#155e63; --on-acc:#fff; --acc-soft:#dcecec;
+  --warn:#7a4a00; --warn-bg:#fdf1d8; --bad:#a32a1e;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#101a1c; --card:#18262a; --sub:#1e2f33; --ink:#e6eff0; --mute:#9db1b5;
+  --line:#2f4449; --field:#63797e; --acc:#7cc9cc; --on-acc:#0c2426; --acc-soft:#21444a;
+  --warn:#f3cf86; --warn-bg:#3a2f16; --bad:#ff9d8f;
+}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;padding-bottom:84px}
+header{max-width:1280px;margin:auto;padding:22px 16px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:1.5rem;margin:0;letter-spacing:-.01em}
+h2{font-size:1.1rem;margin:0 0 14px}
+h3{font-size:1rem;margin:0}
+main{max-width:1280px;margin:auto;padding:0 16px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#form{display:grid;gap:14px;min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 16px;min-width:0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field>span:first-child,.lbl{font-size:.875rem;color:var(--mute)}
+.lbl{margin:16px 0 6px}
+input[type=text],input[type=date],select,textarea{width:100%;min-height:44px;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--field);border-radius:7px;padding:8px 10px}
+textarea{resize:vertical;line-height:1.55}
+::placeholder{color:var(--mute);opacity:.75}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 13px 6px 11px;border:1px solid var(--field);border-radius:7px;cursor:pointer;background:var(--card);user-select:none}
+.chip input{width:18px;height:18px;margin:0;accent-color:var(--acc);flex:none}
+.chip:has(:checked){background:var(--acc-soft);border-color:var(--acc)}
+.chip:has(:focus-visible){outline:3px solid var(--acc);outline-offset:1px}
+.chip input:focus-visible{outline:none}
+button{font:inherit;min-height:44px;padding:8px 15px;border-radius:7px;border:1px solid var(--field);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.main{background:var(--acc);border-color:var(--acc);color:var(--on-acc);font-weight:600}
+button.main:hover:not(:disabled){color:var(--on-acc);filter:brightness(1.1)}
+button.link{border:0;background:none;color:var(--acc);padding:8px 4px;text-decoration:underline;text-underline-offset:3px}
+button.link.del{color:var(--bad)}
+.counters{display:flex;flex-wrap:wrap;gap:12px 28px}
+.counter{display:flex;align-items:center;gap:8px}
+.counter b{min-width:80px;font-weight:600}
+.counter output{min-width:28px;text-align:center;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.counter button{width:44px;padding:0;font-size:1.25rem}
+.item{background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;min-height:44px;flex-wrap:wrap}
+.item-head output{color:var(--mute);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.combo{display:flex;align-items:center;gap:8px;min-width:0}
+.combo>*{min-width:0}
+.combo input{flex:1 1 55%}
+.fix{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);font-variant-numeric:tabular-nums}
+.fix:first-child{flex:none}
+.ip{display:flex;align-items:center;gap:5px;max-width:290px}
+.ip input{text-align:center;padding:8px 2px}
+.sub{margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.note{font-size:.875rem;color:var(--mute);margin:8px 0 0}
+#report{scroll-margin-top:12px}
+#out{min-height:340px}
+.warn{background:var(--warn-bg);color:var(--warn);border-radius:7px;padding:10px 12px;margin:0 0 12px;font-size:.925rem}
+.warn ul{margin:4px 0 0;padding-left:20px}
+#bar{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:5}
+#bar button{width:100%}
+#status{min-height:1.4em;font-size:.925rem;color:var(--acc);margin:8px 0 0}
+@media (min-width:1000px){
+  body{padding-bottom:32px}
+  main{grid-template-columns:minmax(0,1.35fr) minmax(380px,1fr);align-items:start}
+  #side{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 32px)}
+  #bar{position:static;order:-1;background:none;border:0;padding:0}
+  #report{overflow:auto}
+  #out{min-height:min(46vh,480px)}
+}
+</style>
+</head>
+<body>
+<header><h1>Bon d'intervention</h1><button type="button" id="reset">Nouveau</button></header>
+<main>
+<form id="form" autocomplete="off" novalidate></form>
+<div id="side">
+  <section id="report" aria-labelledby="rt">
+    <h2 id="rt">Compte-rendu</h2>
+    <div id="stale" class="warn" hidden>Le formulaire a changé. Validez à nouveau pour mettre le texte à jour.</div>
+    <div id="warnings" class="warn" hidden></div>
+    <textarea id="out" lang="fr" spellcheck="true" aria-label="Texte du compte-rendu" placeholder="Le texte s'affichera ici après validation. Vous pourrez le retoucher avant de le copier ou de l'exporter."></textarea>
+    <div class="actions">
+      <button type="button" class="main" id="copy" disabled>Copier</button>
+      <button type="button" data-export="pdf" disabled>PDF</button>
+      <button type="button" data-export="xlsx" disabled>XLSX</button>
+      <button type="button" data-export="csv" disabled>CSV</button>
+      <button type="button" data-export="txt" disabled>TXT</button>
+    </div>
+    <button type="button" class="link" id="restore" hidden>Reprendre ma version retouchée</button>
+    <p id="status" role="status"></p>
+  </section>
+  <div id="bar"><button type="button" class="main" id="validate">Valider</button></div>
+</div>
+</main>
+<script>
+'use strict';
+/* ============ Listes à personnaliser ============ */
+const LOGICIELS = ['Microsoft 365 Apps','Teams','OneDrive','Secib','Adobe Acrobat Reader','Antivirus','VPN','Google Chrome','Mozilla Firefox'];
+const MAJ = [['Windows Update','Windows Update'],['MS Store','le Microsoft Store'],['HP Support Assistant','HP Support Assistant'],['Dell Command Update','Dell Command Update']];
+// [libellé, texte pour un poste, texte pour plusieurs postes]
+const MISE_EN_PLACE = [
+  ['Branchement','le branchement du matériel','le branchement du matériel'],
+  ['Écrans',"l'installation des écrans","l'installation des écrans"],
+  ["Station d'accueil","le raccordement de la station d'accueil","le raccordement des stations d'accueil"],
+  ['Réseau','la connexion au réseau','la connexion au réseau'],
+  ['Transfert des données','le transfert des données','le transfert des données'],
+  ['Ancien poste récupéré',"la récupération de l'ancien poste",'la récupération des anciens postes']];
+const HELLO = [['Code PIN','code PIN'],['Visage','reconnaissance faciale'],['Empreinte','empreinte digitale'],['Clé de sécurité','clé de sécurité'],['Verrouillage dynamique','verrouillage dynamique']];
+const MFA = ['Microsoft Authenticator','SMS','Appel téléphonique','Clé de sécurité','Autre'];
+const MARQUES = ['Canon','Ricoh','Konica Minolta','Kyocera','Xerox','Sharp','Brother','HP','Epson','Lexmark','Toshiba','Autre'];
+const MAIL_PRO = ['Outlook','Gmail','Autre'];
+const MAIL_PERSO = ['Gmail','Outlook.com','Orange','Free','SFR','Yahoo','iCloud','Autre'];
+
+/* ============ État ============ */
+let uid = 0;
+const newUser = () => ({id:'u'+(++uid),login:'',pro:false,proSvc:'Outlook',proAutre:'',proAddr:'',perso:false,persoSvc:'Gmail',persoAutre:'',persoAddr:'',mfa:false,mfaType:MFA[0],mfaAutre:'',secib:false,initiales:''});
+const newPoste = (type,user) => ({id:'p'+(++uid),type,suffixe:'',serie:'',user,hello:false,helloM:HELLO.map(()=>false)});
+const newCopieur = () => ({id:'c'+(++uid),marque:'',marqueAutre:'',modele:'',ref:'',ip:['192','168','',''],rv:'',couleur:'',scanMail:false,scanDossier:false,tous:true,sur:{},pilote:''});
+function newState(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return {cabinet:'',date:`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`,code:'',domaine:'',
+    postes:[],users:[],mep:true,mepD:MISE_EN_PLACE.map(()=>false),mepAutre:'',
+    communes:[],automapping:'',logiciels:LOGICIELS.map(()=>false),logAutres:'',maj:MAJ.map(()=>false),
+    copieurs:[],watchguard:false,wgDetails:'',sw:false,swNb:1,swMarque:'Aruba',swDetails:'',obs:''};
+}
+let S = newState();
+
+/* ============ Texte ============ */
+const clean = s => String(s ?? '').replace(/\s+/g,' ').trim();
+const et = a => a.length < 2 ? (a[0] || '') : a.slice(0,-1).join(', ') + ' et ' + a[a.length-1];
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const phrase = s => { s = clean(s); return s ? cap(s) + (/[.!?…]$/.test(s) ? '' : '.') : ''; };
+const paren = s => { s = clean(s); return s ? ` (${s})` : ''; };
+const autre = (v,a) => v === 'Autre' ? clean(a) : v;
+const domaine = s => clean(s.domaine).replace(/^.*@/,'').toLowerCase();
+const adresse = (s,v) => { v = clean(v).replace(/\s/g,''); if(!v) return ''; if(/@./.test(v)) return v; v = v.replace(/@$/,''); return domaine(s) ? v+'@'+domaine(s) : v; };
+const compte = (s,u) => adresse(s,u.login);
+const court = (s,u) => clean(u.login).replace(/@.*$/,'');
+const codeOk = s => /^\d{6}$/.test(s.code);
+const nomPoste = (s,p) => codeOk(s) && /^[A-Z0-9]{3}$/.test(p.suffixe) ? `AZ${s.code}-${p.suffixe}` : '';
+function labelPoste(s,p){
+  const same = s.postes.filter(q => q.type === p.type);
+  return nomPoste(s,p) || 'poste ' + p.type + (same.length > 1 ? ' ' + (same.indexOf(p)+1) : '');
+}
+function ipEtat(c){
+  const v = c.ip.map(clean);
+  if(!v[2] && !v[3]) return {ok:true,ip:''};
+  return v.every(x => /^\d{1,3}$/.test(x) && +x <= 255) ? {ok:true,ip:v.map(Number).join('.')} : {ok:false,ip:''};
+}
+const liste = (intro,items) => intro + '\n' + items.map(i => '- ' + i).join('\n');
+
+function generer(s){
+  const sections = [], n = s.postes.length;
+  const add = (titre,lignes) => { lignes = lignes.filter(Boolean); if(lignes.length) sections.push(titre + '\n' + lignes.join('\n')); };
+  const users = s.users.filter(u => clean(u.login));
+  const parId = id => users.find(u => u.id === id);
+
+  // Postes
+  let L = [];
+  if(n){
+    const f = s.postes.filter(p => p.type === 'fixe').length, po = n - f;
+    const nb = (k,t) => `${k} ${t}${k > 1 ? 's' : ''}`;
+    let quoi;
+    if(f && po) quoi = `${n} postes de travail : ${nb(f,'fixe')} et ${nb(po,'portable')}`;
+    else { const t = f ? 'fixe' : 'portable'; quoi = n > 1 ? `${n} postes ${t}s` : `un poste ${t}`; }
+    const details = s.mep ? MISE_EN_PLACE.filter((_,i) => s.mepD[i]).map(m => m[n > 1 ? 2 : 1]) : [];
+    L.push((s.mep ? (n > 1 ? "L'intervention a porté sur la mise en place de " : "L'intervention a porté sur la mise en place d'") : "L'intervention a porté sur ") + quoi + '.');
+    if(details.length) L.push(`Cette opération a compris ${et(details)}.`);
+    if(s.mep) L.push(phrase(s.mepAutre));
+    const infos = s.postes.map(p => ({p,nom:nomPoste(s,p),serie:clean(p.serie),u:parId(p.user)})).filter(i => i.nom || i.serie || (i.u && n > 1));
+    if(infos.length === 1 && n === 1){
+      const i = infos[0], x = [];
+      if(i.nom) x.push(`a été renommé ${i.nom}`);
+      if(i.serie) x.push(`porte le numéro de série ${i.serie}`);
+      L.push(`Le poste ${et(x)}.`);
+    } else if(infos.length){
+      const tousNommes = infos.length === n && infos.every(i => i.nom);
+      L.push(liste(tousNommes ? 'Les postes ont été renommés comme suit :' : 'Le détail par poste est le suivant :', infos.map(i => {
+        const x = [];
+        if(i.nom) x.push(tousNommes ? i.nom : `renommé ${i.nom}`);
+        if(i.serie) x.push(`numéro de série ${i.serie}`);
+        if(i.u) x.push(`attribué à ${court(s,i.u)}`);
+        const same = s.postes.filter(q => q.type === i.p.type);
+        return `Poste ${i.p.type}${!i.nom && same.length > 1 ? ' ' + (same.indexOf(i.p)+1) : ''} : ${x.join(', ')}.`;
+      })));
+    }
+  }
+  add('POSTES DE TRAVAIL',L);
+
+  // Comptes et messagerie
+  L = [];
+  if(users.length) L.push(users.length > 1 ? `Les comptes Windows ${et(users.map(u => compte(s,u)))} ont été configurés.` : `Le compte Windows ${compte(s,users[0])} a été configuré.`);
+  const pro = users.filter(u => u.pro).map(u => ({u,svc:autre(u.proSvc,u.proAutre),a:adresse(s,u.proAddr) || compte(s,u)}));
+  if(pro.length){
+    const memeSvc = pro.every(x => x.svc === pro[0].svc), svc = pro[0].svc;
+    if(pro.length === users.length && memeSvc && pro.every(x => x.a.toLowerCase() === compte(s,x.u).toLowerCase()))
+      L.push(pro.length > 1 ? `Les boîtes mail professionnelles associées ont été ajoutées${svc ? ' dans ' + svc : ''}.` : `La boîte mail professionnelle associée a été ajoutée${svc ? ' dans ' + svc : ''}.`);
+    else {
+      const noms = et(pro.map(x => x.a + (memeSvc ? '' : paren(x.svc)))), fin = memeSvc && svc ? ' dans ' + svc : '';
+      L.push(pro.length > 1 ? `Les boîtes mail professionnelles ${noms} ont été ajoutées${fin}.` : `La boîte mail professionnelle ${noms} a été ajoutée${fin}.`);
+    }
+  }
+  const perso = users.filter(u => u.perso).map(u => ({u,svc:autre(u.persoSvc,u.persoAutre),a:clean(u.persoAddr)}));
+  if(perso.length === 1){
+    const x = perso[0];
+    L.push((x.a ? `La boîte mail personnelle ${x.a}${paren(x.svc)}` : `Une boîte mail personnelle${x.svc ? ' ' + x.svc : ''}`) + ` a été configurée pour ${court(s,x.u)}.`);
+  } else if(perso.length) L.push(liste('Des boîtes mail personnelles ont été configurées :', perso.map(x => `${court(s,x.u)} : ${x.a ? x.a + paren(x.svc) : (x.svc || 'boîte personnelle')}.`)));
+  const com = s.communes.map(c => adresse(s,c.adresse)).filter(Boolean);
+  if(com.length){
+    const am = s.automapping === 'oui' ? ', avec automapping' : s.automapping === 'non' ? ', sans automapping' : '';
+    L.push(com.length > 1 ? `Les boîtes mail communes ${et(com)} ont été rattachées${am}.` : `La boîte mail commune ${com[0]} a été rattachée${am}.`);
+  }
+  add('COMPTES ET MESSAGERIE',L);
+
+  // Logiciels
+  L = [];
+  const logs = LOGICIELS.filter((_,i) => s.logiciels[i]).concat(s.logAutres.split(/[,;\n]/).map(clean).filter(Boolean));
+  const ou = n > 1 ? " sur l'ensemble des postes" : n ? ' sur le poste' : '';
+  if(logs.length) L.push(logs.length > 1 ? `Les logiciels suivants ont été installés${ou} : ${et(logs)}.` : `Le logiciel ${logs[0]} a été installé${ou}.`);
+  const sec = users.filter(u => u.secib).map(u => clean(u.initiales) ? `${clean(u.initiales)} (${court(s,u)})` : court(s,u));
+  if(sec.length) L.push(`Dans Secib, l'adresse mail a été paramétrée pour ${sec.length > 1 ? 'les comptes' : 'le compte'} ${et(sec)}.`);
+  add('LOGICIELS',L);
+
+  // Mises à jour
+  const maj = MAJ.filter((_,i) => s.maj[i]).map(m => m[1]);
+  add('MISES À JOUR',[maj.length && `Les mises à jour disponibles ont été effectuées via ${et(maj)}.`]);
+
+  // Sécurité
+  L = [];
+  const mfa = users.filter(u => u.mfa).map(u => ({n:court(s,u),m:autre(u.mfaType,u.mfaAutre)}));
+  if(mfa.length){
+    const meme = mfa.every(x => x.m === mfa[0].m);
+    L.push(`L'authentification multifacteur (MFA) a été activée pour ${meme ? et(mfa.map(x => x.n)) + paren(mfa[0].m) : et(mfa.map(x => x.n + paren(x.m)))}.`);
+  }
+  const hel = s.postes.filter(p => p.hello).map(p => ({p,m:et(HELLO.filter((_,i) => p.helloM[i]).map(h => h[1]))}));
+  if(hel.length){
+    if(hel.length === n && hel.every(h => h.m === hel[0].m)) L.push(`Windows Hello a été configuré sur ${n > 1 ? 'tous les postes' : 'le poste'}${paren(hel[0].m)}.`);
+    else if(hel.length === 1) L.push(`Windows Hello a été configuré sur le ${labelPoste(s,hel[0].p).replace(/^AZ/,'poste AZ')}${paren(hel[0].m)}.`);
+    else L.push(liste('Windows Hello a été configuré sur les postes suivants :', hel.map(h => cap(labelPoste(s,h.p)) + (h.m ? ' : ' + h.m : '') + '.')));
+  }
+  add('SÉCURITÉ',L);
+
+  // Copieurs
+  const cops = s.copieurs.map(c => {
+    const nom = clean([autre(c.marque,c.marqueAutre),c.modele].join(' ')), ref = clean(c.ref), ip = ipEtat(c).ip;
+    const cible = !n ? [] : c.tous ? ['*'] : s.postes.filter(p => c.sur[p.id]).map(p => labelPoste(s,p));
+    const imp = [c.couleur === 'couleur' ? 'couleur' : c.couleur === 'nb' ? 'noir et blanc' : '', c.rv === 'oui' ? 'recto verso' : c.rv === 'non' ? 'recto simple' : ''].filter(Boolean).join(', ');
+    const scan = [c.scanMail && 'vers mail', c.scanDossier && 'vers dossier'].filter(Boolean);
+    const vide = !nom && !ref && !ip && !imp && !scan.length && !clean(c.pilote);
+    return {vide,nom,ref,ip,imp,scan,pilote:clean(c.pilote),sur:!cible.length ? '' : cible[0] === '*' ? (n > 1 ? 'sur tous les postes' : 'sur le poste') : (cible.length > 1 ? 'sur les postes ' : 'sur le poste ') + et(cible.map(x => x.replace(/^poste /,'')))};
+  }).filter(c => !c.vide);
+  if(cops.length === 1){
+    const c = cops[0];
+    add('COPIEUR',[
+      `${c.nom ? 'Le copieur ' + c.nom : 'Un copieur'}${c.ref ? ` (réf. ${c.ref})` : ''} a été installé${c.sur ? ' ' + c.sur : ''}${c.ip ? ` avec l'adresse IP ${c.ip}` : ''}.`,
+      c.imp && `L'impression est réglée en ${c.imp}.`,
+      c.scan.length && `La numérisation ${et(c.scan)} est opérationnelle.`,
+      c.pilote && `Le pilote utilisé est ${c.pilote.replace(/\.$/,'')}.`]);
+  } else if(cops.length) add('COPIEURS',[liste(`${cops.length} copieurs ont été installés :`, cops.map(c => {
+    const x = [c.sur && 'installé ' + c.sur, c.ip && `adresse IP ${c.ip}`, c.imp && `impression en ${c.imp}`, c.scan.length && `numérisation ${et(c.scan)}`, c.pilote && `pilote ${c.pilote.replace(/\.$/,'')}`].filter(Boolean);
+    return (c.nom || 'Copieur') + (c.ref ? ` (réf. ${c.ref})` : '') + (x.length ? ' : ' + x.join(', ') : '') + '.';
+  }))]);
+
+  // Réseau
+  const k = s.swNb, m = clean(s.swMarque);
+  add('RÉSEAU',[
+    s.watchguard && `Un pare-feu WatchGuard${paren(s.wgDetails)} a été installé.`,
+    s.sw && (k > 1 ? `${k} switchs${m ? ' ' + m : ''}${paren(s.swDetails)} ont été installés.` : `Un switch${m ? ' ' + m : ''}${paren(s.swDetails)} a été installé.`)]);
+
+  add('OBSERVATIONS',s.obs.split('\n').map(l => /^\s*[-•]/.test(l) ? '- ' + clean(l.replace(/^\s*[-•]\s*/,'')) : phrase(l)));
+  return sections.join('\n\n');
+}
+
+function verifier(s){
+  const w = [], noms = s.postes.map(p => nomPoste(s,p)).filter(Boolean);
+  if(!clean(s.cabinet)) w.push('Nom du cabinet manquant (utilisé dans le nom du fichier).');
+  if(s.code ? !codeOk(s) : s.postes.some(p => p.suffixe)) w.push('Le code du cabinet doit comporter 6 chiffres.');
+  if(s.postes.some(p => p.suffixe && !/^[A-Z0-9]{3}$/.test(p.suffixe))) w.push('La fin du nom de chaque poste doit comporter 3 caractères.');
+  if(new Set(noms).size < noms.length) w.push('Deux postes portent le même nom.');
+  if(!domaine(s) && s.users.some(u => clean(u.login) && !/@./.test(u.login))) w.push('Nom de domaine manquant pour les comptes Windows.');
+  if(s.users.some(u => !clean(u.login) && (u.pro || u.perso || u.mfa || u.secib))) w.push("Un utilisateur sans nom est rempli : il n'apparaît pas dans le texte.");
+  s.copieurs.forEach((c,i) => { if(!ipEtat(c).ok) w.push(`Adresse IP incorrecte pour le copieur ${i+1} : elle n'apparaît pas dans le texte.`); });
+  const ips = s.copieurs.map(c => ipEtat(c).ip).filter(Boolean);
+  if(new Set(ips).size < ips.length) w.push('Deux copieurs ont la même adresse IP.');
+  return w;
+}
+
+/* ============ Exports ============ */
+const enc = new TextEncoder();
+function blocs(txt){ // texte -> [{titre, lignes}]
+  const r = [];
+  txt.replace(/\r/g,'').split('\n').forEach((l,i,a) => {
+    const t = l.trim(); if(!t) return;
+    const titre = t.length < 60 && !/^-/.test(t) && !/[.!?:;]$/.test(t) && /\p{L}{3}/u.test(t) && t === t.toUpperCase() && (!i || !a[i-1].trim());
+    if(titre) r.push({titre:cap(t.toLowerCase()),lignes:[]});
+    else { if(!r.length) r.push({titre:'',lignes:[]}); r[r.length-1].lignes.push(t.replace(/^-\s+/,'• ')); }
+  });
+  return r;
+}
+const dateFr = iso => { const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || ''); return m ? `${m[3]}/${m[2]}/${m[1]}` : ''; };
+function nomFichier(s,ext){
+  const cab = clean(s.cabinet).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  return ['BI',cab,codeOk(s) ? s.code : '',dateFr(s.date).replace(/\//g,'-')].filter(Boolean).join('_') + '.' + ext;
+}
+const sousTitre = s => [clean(s.cabinet),dateFr(s.date)].filter(Boolean).join(' – ');
+const versTxt = txt => enc.encode('\ufeff' + txt.replace(/\r?\n/g,'\r\n') + '\r\n');
+function versCsv(txt){
+  const q = v => '"' + (/^[=+\-@\t]/.test(v) ? "'" + v : v).replace(/"/g,'""') + '"';
+  const rows = [['Rubrique','Compte-rendu']];
+  blocs(txt).forEach(b => b.lignes.forEach(l => rows.push([b.titre,l])));
+  return enc.encode('\ufeff' + rows.map(r => r.map(q).join(';')).join('\r\n') + '\r\n');
+}
+
+// Archive ZIP sans compression (suffisant pour un XLSX)
+const CRC = Array.from({length:256},(_,n) => { for(let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; });
+const crc32 = b => { let c = ~0; for(const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function joindre(parts){ const r = new Uint8Array(parts.reduce((a,p) => a + p.length,0)); let o = 0; for(const p of parts){ r.set(p,o); o += p.length; } return r; }
+function zip(files){
+  const le = (...v) => Uint8Array.from(v.flatMap(([x,n]) => Array.from({length:n},(_,i) => (x >>> (8*i)) & 255)));
+  const local = [], central = []; let off = 0;
+  for(const [name,text] of files){
+    const nm = enc.encode(name), d = enc.encode(text), c = crc32(d);
+    const h = [[20,2],[0x800,2],[0,2],[0,2],[0x21,2],[c,4],[d.length,4],[d.length,4],[nm.length,2],[0,2]];
+    local.push(le([0x04034b50,4],...h),nm,d);
+    central.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[off,4]),nm);
+    off += 30 + nm.length + d.length;
+  }
+  const cd = joindre(central);
+  return joindre([...local,cd,le([0x06054b50,4],[0,4],[files.length,2],[files.length,2],[cd.length,4],[off,4],[0,2])]);
+}
+function versXlsx(txt,s){
+  const x = v => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', M = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main', R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships', P = 'http://schemas.openxmlformats.org/package/2006/';
+  let r = 0; const rows = [];
+  const row = (v,st,h) => { r++; rows.push(`<row r="${r}" ht="${h}" customHeight="1">${v === null ? '' : `<c r="A${r}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`}</row>`); };
+  row("Bon d'intervention",1,28);
+  if(sousTitre(s)) row(sousTitre(s),2,18);
+  blocs(txt).forEach(b => { row(null,0,10); if(b.titre) row(b.titre,3,21); b.lignes.forEach(l => row(l,4,16 * couper(l,560,11,0).length + 2)); });
+  const font = (sz,c,b) => `<font>${b ? '<b/>' : ''}<sz val="${sz}"/><color rgb="FF${c}"/><name val="Calibri"/><family val="2"/></font>`;
+  const xf = (f,b,w) => `<xf numFmtId="0" fontId="${f}" fillId="0" borderId="${b}" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment vertical="${w ? 'top' : 'center'}" wrapText="${w ? 1 : 0}"/></xf>`;
+  return zip([
+    ['[Content_Types].xml',`${X}<Types xmlns="${P}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`],
+    ['_rels/.rels',`${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+    ['xl/workbook.xml',`${X}<workbook xmlns="${M}" xmlns:r="${R}"><sheets><sheet name="Compte-rendu" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+    ['xl/_rels/workbook.xml.rels',`${X}<Relationships xmlns="${P}relationships"><Relationship Id="rId1" Type="${R}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+    ['xl/styles.xml',`${X}<styleSheet xmlns="${M}"><fonts count="4">${font(11,'16282B')}${font(18,'16282B',1)}${font(11,'566A6E')}${font(12,'155E63',1)}</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top/><bottom style="thin"><color rgb="FFCFDADB"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5">${xf(0,0)}${xf(1,0)}${xf(2,0)}${xf(3,1)}${xf(0,0,1)}</cellXfs></styleSheet>`],
+    ['xl/worksheets/sheet1.xml',`${X}<worksheet xmlns="${M}"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView showGridLines="0" workbookViewId="0"/></sheetViews><cols><col min="1" max="1" width="100" customWidth="1"/></cols><sheetData>${rows.join('')}</sheetData><pageMargins left="0.6" right="0.6" top="0.7" bottom="0.7" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="portrait" fitToWidth="1" fitToHeight="0"/></worksheet>`]
+  ]);
+}
+
+// PDF : police Helvetica standard, texte sélectionnable, largeurs officielles
+const W_N = '278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584'.split(' ').map(Number);
+const W_B = '278 333 474 556 556 889 722 238 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 333 333 584 584 584 611 975 722 722 722 722 667 611 778 722 278 556 722 611 833 722 778 667 778 722 667 611 722 667 944 667 667 611 333 278 333 584 556 333 556 611 556 611 556 333 611 611 278 278 556 278 889 611 611 611 611 389 556 333 611 556 778 556 556 500 389 280 389 584'.split(' ').map(Number);
+const CP1252 = {'€':128,'‚':130,'„':132,'…':133,'Š':138,'Œ':140,'Ž':142,'‘':145,'’':146,'“':147,'”':148,'•':149,'–':150,'—':151,'™':153,'š':154,'œ':156,'ž':158,'Ÿ':159};
+const W_X = {'€':556,'…':1000,'Œ':1000,'‘':222,'’':222,'“':333,'”':333,'•':350,'–':556,'—':1000,'™':1000,'œ':944,'Æ':1000,'æ':889,'°':400,'«':556,'»':556,'\u00a0':278};
+const octet = c => { const n = c.charCodeAt(0); return (n >= 32 && n < 127) || (n >= 160 && n < 256) ? n : CP1252[c] || 0; };
+const pdfTexte = t => Array.from(t.normalize('NFC').replace(/[\u202f\u2009]/g,'\u00a0').replace(/\t/g,' ')).map(c => {
+  if(c.length === 1 && octet(c)) return c;
+  const b = c.normalize('NFD')[0]; return octet(b) && b.length === 1 && c.length === 1 ? b : '?'; }).join('');
+const larg = (t,sz,b) => { let w = 0; for(const c of t){ const n = c.normalize('NFD').charCodeAt(0); w += W_X[c] || (b ? W_B : W_N)[n-32] || 556; } return w * sz / 1000; };
+function couper(t,max,sz,b){
+  const out = []; let cur = '';
+  for(let mot of t.replace(/ ([:;!?»])/g,'\u00a0$1').split(' ')){
+    if(cur && larg(cur + ' ' + mot,sz,b) <= max){ cur += ' ' + mot; continue; }
+    if(cur) out.push(cur);
+    while(larg(mot,sz,b) > max){ let k = mot.length - 1; while(k > 1 && larg(mot.slice(0,k),sz,b) > max) k--; out.push(mot.slice(0,k)); mot = mot.slice(k); }
+    cur = mot;
+  }
+  if(cur) out.push(cur);
+  return out;
+}
+function versPdf(txt,s){
+  const G = 56, D = 539, BAS = 64, pages = []; let page, y;
+  const neuve = () => { page = []; pages.push(page); y = 786; };
+  const hex = t => Array.from(t,c => octet(c).toString(16).padStart(2,'0')).join('');
+  const ecrire = (t,x,yy,sz,b,coul) => page.push(`BT /F${b ? 2 : 1} ${sz} Tf ${coul} rg ${x.toFixed(2)} ${yy.toFixed(2)} Td <${hex(t)}> Tj ET`);
+  const INK = '0.086 0.157 0.169', ACC = '0.082 0.369 0.388', MUTE = '0.337 0.416 0.431';
+  neuve();
+  ecrire("Bon d'intervention",G,y-8,22,1,INK); y -= 30;
+  couper(pdfTexte(sousTitre(s)),D-G,11,0).forEach(l => { ecrire(l,G,y,11,0,MUTE); y -= 15; });
+  page.push(`${ACC} RG 1.5 w ${G} ${y} m ${D} ${y} l S`); y -= 28;
+  for(const b of blocs(txt)){
+    if(b.titre){
+      if(y < BAS + 50) neuve();
+      couper(pdfTexte(b.titre),D-G,12.5,1).forEach(l => { ecrire(l,G,y,12.5,1,ACC); y -= 19; });
+    }
+    for(const l of b.lignes){
+      const puce = l.startsWith('• '), x = puce ? G + 14 : G;
+      const coupe = couper(pdfTexte(puce ? l.slice(2) : l),D-x,10.5,0);
+      if(coupe.length < 6 && y - 15 * (coupe.length - 1) < BAS) neuve(); // ne pas couper un court paragraphe
+      coupe.forEach((m,i) => {
+        if(y < BAS) neuve();
+        if(puce && !i) ecrire('•',G+2,y,10.5,0,ACC);
+        ecrire(m,x,y,10.5,0,INK); y -= 15;
+      });
+      y -= 3;
+    }
+    y -= 13;
+  }
+  const obj = ['<< /Type /Catalog /Pages 2 0 R /Lang (fr-FR) /ViewerPreferences << /DisplayDocTitle true >> >>',
+    `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((_,i) => `${6+2*i} 0 R`).join(' ')}] >>`,
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>',
+    `<< /Title <${hex(pdfTexte(["Bon d'intervention",sousTitre(s)].filter(Boolean).join(' – ')).replace(/–/g,'-'))}> >>`];
+  pages.forEach((p,i) => {
+    page = p;
+    const num = `${i+1} / ${pages.length}`;
+    if(pages.length > 1) ecrire(num,D-larg(num,9,0),36,9,0,MUTE);
+    const st = p.join('\n');
+    obj.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7+2*i} 0 R >>`,`<< /Length ${st.length} >>\nstream\n${st}\nendstream`);
+  });
+  let pdf = '%PDF-1.4\n'; const pos = [];
+  obj.forEach((o,i) => { pos.push(pdf.length); pdf += `${i+1} 0 obj\n${o}\nendobj\n`; });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${obj.length+1}\n0000000000 65535 f \n${pos.map(p => String(p).padStart(10,'0') + ' 00000 n \n').join('')}trailer\n<< /Size ${obj.length+1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return enc.encode(pdf); // tout est en ASCII
+}
+const EXPORTS = {
+  pdf:['application/pdf',versPdf], txt:['text/plain;charset=utf-8',versTxt], csv:['text/csv;charset=utf-8',versCsv],
+  xlsx:['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',versXlsx]};
+
+/* ============ Interface ============ */
+function demarrer(){
+  const $ = id => document.getElementById(id), form = $('form');
+  const get = p => p.split('.').reduce((o,k) => o?.[k],S);
+  const set = (p,v) => { const k = p.split('.'), l = k.pop(); k.reduce((o,x) => o[x],S)[l] = v; };
+  // Les gabarits ne contiennent que des textes fixes ; les valeurs saisies sont posées ensuite par remplir().
+  const champ = (p,label,ph='',attr='') => `<label class="field"><span>${label}</span><input type="text" data-p="${p}" placeholder="${ph}" ${attr}></label>`;
+  const coche = (p,label) => `<label class="chip"><input type="checkbox" data-p="${p}"><span>${label}</span></label>`;
+  const choix = (p,label,opts) => `<label class="field"><span>${label}</span><select data-p="${p}">${opts.map(o => Array.isArray(o) ? `<option value="${o[0]}">${o[1]}</option>` : `<option>${o}</option>`).join('')}</select></label>`;
+  const si = (cond,html,cls='sub') => `<div class="${cls}" data-show="${cond}">${html}</div>`;
+  const CODE = 'spellcheck="false" autocapitalize="none" autocorrect="off"';
+  let valide = null, genere = '', retouche = '';
+
+  form.innerHTML = `
+  <section><h2>Cabinet</h2><div class="grid">
+    ${champ('cabinet','Nom du cabinet')}
+    <label class="field"><span>Date</span><input type="date" data-p="date"></label>
+    <label class="field"><span>Code du cabinet (6 chiffres)</span><span class="combo"><span class="fix">AZ</span><input type="text" data-p="code" inputmode="numeric" maxlength="6" placeholder="123456"></span></label>
+    <label class="field"><span>Nom de domaine</span><span class="combo"><span class="fix">@</span><input type="text" data-p="domaine" inputmode="url" placeholder="cabinet.fr" ${CODE}></span></label>
+  </div></section>
+  <section><h2>Postes de travail</h2>
+    <div class="counters">${['fixe','portable'].map(t => `<div class="counter"><b>${cap(t)}s</b><button type="button" data-a="moins" data-t="${t}" aria-label="Retirer un poste ${t}">−</button><output data-nb="${t}">0</output><button type="button" data-a="plus" data-t="${t}" aria-label="Ajouter un poste ${t}">+</button></div>`).join('')}</div>
+    <div class="sub chips">${coche('mep','Mise en place effectuée')}</div>
+    ${si('mep',`<div class="chips">${MISE_EN_PLACE.map((m,i) => coche('mepD.'+i,m[0])).join('')}</div><div class="sub">${champ('mepAutre','Autre précision sur la mise en place','','spellcheck="true"')}</div>`)}
+    <div id="postes"></div>
+  </section>
+  <section><h2>Utilisateurs</h2><p class="note" style="margin-top:0">Un utilisateur est créé avec chaque poste. Si une personne a deux postes, sélectionnez-la dans les deux.</p>
+    <div id="users"></div><div class="actions"><button type="button" data-a="addUser">Ajouter un utilisateur</button></div></section>
+  <section><h2>Boîtes mail communes</h2><div id="communes"></div>
+    <div class="actions"><button type="button" data-a="addCommune">Ajouter une boîte commune</button></div>
+    ${si('communes.0',`<div class="grid">${choix('automapping','Automapping',[['','Non précisé'],['oui','Oui'],['non','Non']])}</div>`)}</section>
+  <section><h2>Logiciels installés</h2><div class="chips">${LOGICIELS.map((l,i) => coche('logiciels.'+i,l)).join('')}</div>
+    <div class="sub">${champ('logAutres','Autres logiciels, séparés par des virgules')}</div></section>
+  <section><h2>Mises à jour effectuées</h2><div class="chips">${MAJ.map((m,i) => coche('maj.'+i,m[0])).join('')}</div></section>
+  <section><h2>Copieurs</h2><div id="copieurs"></div><div class="actions"><button type="button" data-a="addCopieur">Ajouter un copieur</button></div></section>
+  <section><h2>Réseau</h2><div class="chips">${coche('watchguard','WatchGuard installé')}${coche('sw','Switch installé')}</div>
+    ${si('watchguard',champ('wgDetails','Détails du WatchGuard','Modèle, configuration…'))}
+    ${si('sw',`<div class="grid">${choix('swNb','Nombre de switchs',Array.from({length:20},(_,i) => [i+1,i+1]))}${champ('swMarque','Marque')}${champ('swDetails','Détails du switch','Modèle, nombre de ports…')}</div>`)}</section>
+  <section><h2>Détails supplémentaires</h2><textarea data-p="obs" rows="5" lang="fr" spellcheck="true" aria-label="Détails supplémentaires"></textarea></section>`;
+
+  function listes(){
+    const suppr = (a,i,quoi) => `<button type="button" class="link del" data-a="${a}" data-i="${i}" aria-label="Supprimer ${quoi}">Supprimer</button>`;
+    $('postes').innerHTML = S.postes.map((p,i) => `<div class="item"><div class="item-head"><h3>Poste ${p.type}</h3><output data-nom="${i}"></output></div><div class="grid">
+      <label class="field"><span>Nom du poste (3 caractères)</span><span class="combo"><span class="fix" data-prefixe></span><input type="text" data-p="postes.${i}.suffixe" maxlength="3" placeholder="XXX" spellcheck="false" autocapitalize="characters"></span></label>
+      ${champ(`postes.${i}.serie`,'Numéro de série','','spellcheck="false" autocapitalize="characters"')}
+      <label class="field"><span>Utilisateur</span><select data-p="postes.${i}.user" data-users></select></label></div>
+      <div class="sub chips">${coche(`postes.${i}.hello`,'Windows Hello')}</div>
+      ${si(`postes.${i}.hello`,`<div class="chips">${HELLO.map((h,j) => coche(`postes.${i}.helloM.${j}`,h[0])).join('')}</div>${!i && S.postes.length > 1 ? '<button type="button" class="link" data-a="helloTous">Appliquer à tous les postes</button>' : ''}`)}</div>`).join('');
+    $('users').innerHTML = S.users.map((u,i) => { const k = `users.${i}.`; return `<div class="item"><div class="item-head"><h3>Utilisateur ${i+1}</h3>${suppr('delUser',i,"l'utilisateur "+(i+1))}</div>
+      <label class="field"><span>Compte Windows</span><span class="combo"><input type="text" data-p="${k}login" placeholder="prenom.nom" ${CODE}><span class="fix" data-domaine></span></span></label>
+      <div class="sub chips">${coche(k+'pro','Boîte mail pro')}${coche(k+'perso','Boîte mail perso')}${coche(k+'mfa','MFA')}${coche(k+'secib','Compte Secib')}</div>
+      ${si(k+'pro',`<div class="grid">${choix(k+'proSvc','Messagerie pro',MAIL_PRO)}${si(k+'proSvc=Autre',champ(k+'proAutre','Précisez la messagerie pro'),'')}${champ(k+'proAddr','Adresse pro, si différente du compte','',CODE+' inputmode="email"')}</div>`)}
+      ${si(k+'perso',`<div class="grid">${choix(k+'persoSvc','Messagerie perso',MAIL_PERSO)}${si(k+'persoSvc=Autre',champ(k+'persoAutre','Précisez la messagerie perso'),'')}${champ(k+'persoAddr','Adresse perso','',CODE+' inputmode="email"')}</div>`)}
+      ${si(k+'mfa',`<div class="grid">${choix(k+'mfaType','Méthode MFA',MFA)}${si(k+'mfaType=Autre',champ(k+'mfaAutre','Précisez la méthode'),'')}</div>`)}
+      ${si(k+'secib',`<div class="grid">${champ(k+'initiales','Initiales Secib','AAA','maxlength="5" spellcheck="false" autocapitalize="characters"')}</div>`)}
+      ${!i && S.users.length > 1 ? '<button type="button" class="link" data-a="userTous">Appliquer ces choix (mail pro, MFA, Secib) à tous</button>' : ''}</div>`; }).join('');
+    $('communes').innerHTML = S.communes.map((c,i) => `<div class="combo" style="margin-bottom:8px"><input type="text" data-p="communes.${i}.adresse" aria-label="Boîte commune ${i+1}" placeholder="contact" inputmode="email" ${CODE}><span class="fix" data-domaine></span>${suppr('delCommune',i,'la boîte commune '+(i+1))}</div>`).join('');
+    $('copieurs').innerHTML = S.copieurs.map((c,i) => { const k = `copieurs.${i}.`; return `<div class="item"><div class="item-head"><h3>Copieur ${i+1}</h3>${suppr('delCopieur',i,'le copieur '+(i+1))}</div><div class="grid">
+      ${choix(k+'marque','Marque',[['','Choisir…'],...MARQUES])}${si(k+'marque=Autre',champ(k+'marqueAutre','Précisez la marque'),'')}${champ(k+'modele','Modèle')}${champ(k+'ref','Référence')}
+      <div class="field"><span>Adresse IP</span><div class="ip">${[0,1,2,3].map(j => `<input type="text" data-p="${k}ip.${j}" data-ip="${j}" inputmode="decimal" maxlength="3" aria-label="Adresse IP, partie ${j+1} sur 4">`).join('<span>.</span>')}</div></div>
+      ${choix(k+'couleur','Impression',[['','Non précisé'],['couleur','Couleur'],['nb','Noir et blanc']])}${choix(k+'rv','Recto verso',[['','Non précisé'],['oui','Oui'],['non','Non']])}${champ(k+'pilote','Pilote utilisé')}</div>
+      <div class="lbl">Numérisation</div><div class="chips">${coche(k+'scanMail','Vers mail')}${coche(k+'scanDossier','Vers dossier')}</div>
+      ${S.postes.length ? `<div class="lbl">Installé sur</div><div class="chips">${coche(k+'tous','Tous les postes')}</div>${si('!'+k+'tous',`<div class="chips">${S.postes.map(p => `<label class="chip"><input type="checkbox" data-p="${k}sur.${p.id}"><span data-poste="${p.id}"></span></label>`).join('')}</div>`)}` : ''}</div>`; }).join('');
+    remplir();
+  }
+  function remplir(){
+    maj();
+    form.querySelectorAll('[data-p]').forEach(e => { const v = get(e.dataset.p); if(e.type === 'checkbox') e.checked = !!v; else e.value = v ?? ''; });
+  }
+  function maj(){ // aperçus, champs conditionnels
+    const all = (q,f) => form.querySelectorAll(q).forEach(f), d = domaine(S);
+    all('[data-show]',e => { let [p,v] = e.dataset.show.split('='), non = p[0] === '!'; if(non) p = p.slice(1); const x = get(p); e.hidden = v !== undefined ? x !== v : non ? !!x : !x; });
+    all('[data-nb]',e => e.textContent = S.postes.filter(p => p.type === e.dataset.nb).length);
+    all('[data-a=moins]',e => e.disabled = !S.postes.some(p => p.type === e.dataset.t));
+    all('[data-prefixe]',e => e.textContent = `AZ${S.code || '······'}-`);
+    all('[data-nom]',e => e.textContent = nomPoste(S,S.postes[e.dataset.nom]));
+    all('[data-domaine]',e => { const v = e.parentNode.querySelector('input').dataset.p; e.textContent = /@./.test(get(v)) ? '' : '@' + (d || 'domaine'); });
+    all('[data-poste]',e => e.textContent = cap(labelPoste(S,S.postes.find(p => p.id === e.dataset.poste))));
+    all('[data-users]',e => {
+      const v = get(e.dataset.p);
+      e.replaceChildren(new Option('Aucun',''),...S.users.map((u,i) => new Option(court(S,u) || `Utilisateur ${i+1}`,u.id)));
+      e.value = v;
+    });
+    $('stale').hidden = valide === null || valide === JSON.stringify(S);
+  }
+  const vierge = u => { const a = {...u}, b = newUser(); delete a.id; delete b.id; return JSON.stringify(a) === JSON.stringify(b); };
+  const purger = id => { const u = S.users.find(x => x.id === id); if(u && vierge(u) && !S.postes.some(p => p.user === id)) S.users = S.users.filter(x => x !== u); };
+  const initiales = u => { const m = court(S,u).normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[._-]/).filter(Boolean); return m.length > 1 ? (m[0][0] + m[m.length-1].slice(0,2)).toUpperCase() : ''; };
+
+  form.addEventListener('submit',e => e.preventDefault());
+  form.addEventListener('input',e => {
+    const t = e.target, p = t.dataset.p; if(!p) return;
+    let v = t.type === 'checkbox' ? t.checked : t.value;
+    const filtre = p === 'code' ? /\D/g : /\.suffixe$/.test(p) ? /[^a-z0-9]/gi : t.dataset.ip ? /\D/g : null;
+    if(t.dataset.ip && /[.,]$/.test(v)){ v = v.slice(0,-1); if(v) t.parentNode.querySelector(`[data-ip="${+t.dataset.ip+1}"]`)?.focus(); }
+    if(filtre) v = v.replace(filtre,'');
+    if(/\.(suffixe|serie|initiales)$/.test(p)) v = v.toUpperCase();
+    if(typeof v === 'string' && v !== t.value){ const c = t.selectionStart; t.value = v; if(document.activeElement === t) t.setSelectionRange(c,c); }
+    if(p === 'swNb') v = +v;
+    const avant = get(p); set(p,v);
+    if(t.dataset.ip && v.length === 3 && e.inputType?.startsWith('insert')) t.parentNode.querySelector(`[data-ip="${+t.dataset.ip+1}"]`)?.focus();
+    if(/^postes\.\d+\.user$/.test(p)){ purger(avant); listes(); form.querySelector(`[data-p="${p}"]`)?.focus(); return; }
+    const m = /^users\.(\d+)\.secib$/.exec(p);
+    if(m && v && !S.users[m[1]].initiales){ S.users[m[1]].initiales = initiales(S.users[m[1]]); remplir(); return; }
+    maj();
+  });
+  form.addEventListener('paste',e => { // coller une IP complète
+    if(!e.target.dataset.ip) return;
+    const m = /^\s*(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})\s*$/.exec(e.clipboardData.getData('text')); if(!m) return;
+    e.preventDefault(); set(e.target.dataset.p.replace(/\.\d$/,''),m.slice(1)); remplir();
+  });
+  form.addEventListener('click',e => {
+    const b = e.target.closest('[data-a]'); if(!b) return;
+    const a = b.dataset.a, i = +b.dataset.i; let focus;
+    if(a === 'plus'){
+      const u = newUser(), p = newPoste(b.dataset.t,u.id), k = b.dataset.t === 'fixe' ? S.postes.filter(q => q.type === 'fixe').length : S.postes.length;
+      // même ordre pour les utilisateurs que pour les postes
+      S.users.splice(k ? S.users.findIndex(x => x.id === S.postes[k-1].user) + 1 || S.users.length : 0,0,u);
+      S.postes.splice(k,0,p);
+    } else if(a === 'moins'){
+      const k = S.postes.map(p => p.type).lastIndexOf(b.dataset.t), p = S.postes[k];
+      if((p.suffixe || p.serie) && !confirm(`Retirer le dernier poste ${p.type} et ses informations ?`)) return;
+      S.postes.splice(k,1); purger(p.user); S.copieurs.forEach(c => delete c.sur[p.id]);
+    } else if(a === 'addUser'){ S.users.push(newUser()); focus = `users.${S.users.length-1}.login`; }
+    else if(a === 'delUser'){ const [u] = S.users.splice(i,1); S.postes.forEach(p => { if(p.user === u.id) p.user = ''; }); }
+    else if(a === 'addCommune'){ S.communes.push({adresse:''}); focus = `communes.${S.communes.length-1}.adresse`; }
+    else if(a === 'delCommune') S.communes.splice(i,1);
+    else if(a === 'addCopieur'){ S.copieurs.push(newCopieur()); focus = `copieurs.${S.copieurs.length-1}.marque`; }
+    else if(a === 'delCopieur') S.copieurs.splice(i,1);
+    else if(a === 'helloTous') S.postes.forEach(p => { p.hello = S.postes[0].hello; p.helloM = [...S.postes[0].helloM]; });
+    else if(a === 'userTous'){ const r = S.users[0]; S.users.forEach(u => { for(const k of ['pro','proSvc','proAutre','mfa','mfaType','mfaAutre','secib']) u[k] = r[k]; if(u.secib && !u.initiales) u.initiales = initiales(u); }); }
+    listes();
+    if(focus) form.querySelector(`[data-p="${focus}"]`).focus();
+    else if(!b.isConnected && b.dataset.i === undefined) form.querySelector(`[data-a="${a}"]`)?.focus();
+  });
+
+  const out = $('out'), dire = t => $('status').textContent = t;
+  const boutons = () => document.querySelectorAll('#copy,[data-export]').forEach(b => b.disabled = !out.value.trim());
+  $('validate').addEventListener('click',() => {
+    retouche = out.value.trim() && out.value !== genere ? out.value : '';
+    genere = out.value = generer(S); valide = JSON.stringify(S);
+    const w = verifier(S), z = $('warnings');
+    z.hidden = !w.length; z.replaceChildren();
+    if(w.length){ z.append('À vérifier :'); const ul = document.createElement('ul'); w.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); }); z.append(ul); }
+    $('restore').hidden = !retouche; $('stale').hidden = true; boutons();
+    dire(genere ? 'Compte-rendu à jour.' : 'Le formulaire est vide : rien à rédiger.');
+    if(matchMedia('(max-width:999px)').matches) $('report').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  });
+  out.addEventListener('input',() => { boutons(); dire(''); });
+  $('restore').addEventListener('click',() => { out.value = retouche; $('restore').hidden = true; boutons(); dire('Version retouchée rétablie.'); });
+  $('copy').addEventListener('click',async () => {
+    let ok = true;
+    try { await navigator.clipboard.writeText(out.value); } catch { out.select(); ok = document.execCommand('copy'); }
+    dire(ok ? 'Texte copié.' : 'Copie impossible : sélectionnez le texte et copiez-le à la main.');
+  });
+  document.querySelectorAll('[data-export]').forEach(b => b.addEventListener('click',() => {
+    const ext = b.dataset.export, [type,f] = EXPORTS[ext], a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([f(out.value,S)],{type})); a.download = nomFichier(S,ext);
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href),60000);
+    dire(`Fichier ${a.download} généré.`);
+  }));
+  const vide = JSON.stringify({...newState(),date:''}), rempli = () => JSON.stringify({...S,date:''}) !== vide || out.value.trim();
+  $('reset').addEventListener('click',() => {
+    if(rempli() && !confirm('Effacer le formulaire et le compte-rendu ?')) return;
+    S = newState(); valide = null; genere = retouche = out.value = ''; $('warnings').hidden = $('restore').hidden = true; dire(''); boutons(); listes(); scrollTo(0,0);
+  });
+  addEventListener('beforeunload',e => { if(rempli()) e.preventDefault(); });
+  listes();
+}
+if(typeof document !== 'undefined') demarrer();
+</script>
+</body>
+</html>
